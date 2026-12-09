@@ -51,7 +51,9 @@ func run() -> void:
 	var scene: PackedScene = load("res://mods/WaterExample/MP_Portal_Ocean_WaterExample.tscn")
 	check(scene != null, "Water example failed to load")
 	if scene != null:
-		var node = scene.instantiate()
+		# Instantiate in edit state, as the editor does: a plain instantiate()
+		# inlines the static .glb meshes (scene roots since SDK 2.1.3.0).
+		var node = scene.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
 		var packed = PackedScene.new()
 		check(packed.pack(node) == OK, "Scene packing failed")
 		var temp_scene = "res://linux_smoke_roundtrip.tscn"

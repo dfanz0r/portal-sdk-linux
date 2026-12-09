@@ -1,10 +1,10 @@
 [gd_scene format=3 uid="uid://wy7ra8r66j5k"]
 
-[ext_resource type="PackedScene" path="res://objects/Gameplay/Common/HQ_PlayerSpawner.tscn" id="1_6jxgj"]
+[ext_resource type="PackedScene" path="res://objects/gameplay/common/HQ_PlayerSpawner.tscn" id="1_6jxgj"]
 [ext_resource type="PackedScene" uid="uid://jv31so3xcr7p" path="res://addons/bf_portal/portal_tools/types/PolygonVolume/PolygonVolume.tscn" id="2_78gim"]
 [ext_resource type="PackedScene" path="res://objects/entities/SpawnPoint.tscn" id="3_s4jqm"]
-[ext_resource type="PackedScene" path="res://objects/Gameplay/Common/CombatArea.tscn" id="4_nfiqv"]
-[ext_resource type="PackedScene" path="res://objects/Gameplay/Common/DeployCam.tscn" id="5_ajcmv"]
+[ext_resource type="PackedScene" path="res://objects/gameplay/common/CombatArea.tscn" id="4_nfiqv"]
+[ext_resource type="PackedScene" path="res://objects/gameplay/common/DeployCam.tscn" id="5_ajcmv"]
 [ext_resource type="PackedScene" uid="uid://b75wlya1kk2rs" path="res://addons/bf_portal/portal_tools/types/WaterPlaneStatic/WaterPlaneStatic.tscn" id="6_1jwqa"]
 [ext_resource type="PackedScene" path="res://static/MP_Dough_Assets.tscn" id="7_s4jqm"]
 [ext_resource type="PackedScene" path="res://static/MP_Dough_Terrain.tscn" id="8_nfiqv"]

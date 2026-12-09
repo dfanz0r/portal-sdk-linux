@@ -182,10 +182,14 @@ func _export_levels() -> void:
 	var level_name = scene_path.get_file().get_basename()
 	EditorInterface.save_scene()
 	var fb_export_dir = _config["fbExportData"]
-	var minify = "--minify" if minify_checkbox.button_pressed else ""
+	# Append --minify only when checked: OS.execute passes argv verbatim on
+	# Linux, and an empty "" element makes argparse reject the call.
+	var export_args := PackedStringArray([export_tscn, scene_path, fb_export_dir, _output_dir])
+	if minify_checkbox.button_pressed:
+		export_args.append("--minify")
 
 	var dialog_text = ""
-	var exit_code = OS.execute(python_venv, [export_tscn, scene_path, fb_export_dir, _output_dir, minify], output, true)
+	var exit_code = OS.execute(python_venv, export_args, output, true)
 	if exit_code != 0:
 		dialog.title = "Error"
 		dialog_text = "Failed to export %s\n" % level_name
