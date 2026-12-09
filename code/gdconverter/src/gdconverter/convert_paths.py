@@ -80,6 +80,8 @@ def convert_paths(args: ConvertPathsArgs) -> bool:
             expected_path = f"{custom_types_path}/PolygonVolume/PolygonVolume"
         elif type_name == "obbvolume":
             expected_path = f"{custom_types_path}/OBBVolume/OBBVolume"
+        elif type_name == "spherevolume":
+            expected_path = f"{custom_types_path}/SphereVolume/SphereVolume"
         elif type_name == "waterplane":
             expected_path = f"{custom_types_path}/WaterPlane/WaterPlane"
         actual_path = "res://" + str(Path(ext_resource.path).with_suffix("")).replace("\\", "/")

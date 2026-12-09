@@ -24,6 +24,29 @@ def _create_instance_node_spatial(instance: jstype.Instance) -> None:
     instance.tscn_type = const.PROP_TYPE_NODE3D
 
 
+def _create_instance_node_sphere_volume(instance: jstype.Instance) -> None:
+    """Convert an exported radius into the sphere's uniform diameter scale."""
+    radius_prop = instance.props.pop("radius", None)
+    radius = Decimal(str(radius_prop.to_tscn())) if radius_prop else Decimal(1)
+    for axis, vector in (
+        ("right", putils.JSON_VECTOR_X),
+        ("up", putils.JSON_VECTOR_Y),
+        ("front", putils.JSON_VECTOR_Z),
+    ):
+        if axis not in instance.props:
+            axis_prop = jtypes.create_property("vector").set_val(vector)
+            axis_prop.id = axis
+            instance.props[axis] = axis_prop
+
+    arr_val = putils.json_to_tscn_transform(instance.props)
+    if arr_val is None:
+        return
+    for index in range(9):
+        arr_val[index] *= radius * 2
+    instance.props["transform"] = _create_prop_transform(arr_val)
+    instance.tscn_type = const.PROP_TYPE_NODE3D
+
+
 def _create_instance_node_polygon_volume(instance: jstype.Instance) -> None:
     # main goal here is to convert world space points to local space since
     # that is how godot will store the points
@@ -163,6 +186,7 @@ JSON_TO_TSCN_PRE_PROP_CALLBACKS = {
     const.CONST_CATEGORY_VOLUME: _create_instance_node_volume,
     const.CONST_CATEGORY_POLYGON_VOLUME: _create_instance_node_polygon_volume,
     const.CONST_CATEGORY_OBB_VOLUME: _create_instance_node_spatial,
+    const.CONST_CATEGORY_SPHERE_VOLUME: _create_instance_node_sphere_volume,
 }
 
 JSON_TO_TSCN_EXT_RSRC_CALLBACKS = {
@@ -170,4 +194,5 @@ JSON_TO_TSCN_EXT_RSRC_CALLBACKS = {
     const.CONST_CATEGORY_VOLUME: _write_ext_rsrc_volume,
     const.CONST_CATEGORY_POLYGON_VOLUME: _write_ext_rsrc_spatial,
     const.CONST_CATEGORY_OBB_VOLUME: _write_ext_rsrc_spatial,
+    const.CONST_CATEGORY_SPHERE_VOLUME: _write_ext_rsrc_spatial,
 }

@@ -104,6 +104,24 @@
                     "default": []
                 }
             ]
+        },
+        {
+            "type": "SphereVolume",
+            "directory": "",
+            "constants": [
+                {
+                    "name": "category",
+                    "type": "string",
+                    "value": "spherevolume"
+                }
+            ],
+            "properties": [
+                {
+                    "name": "radius",
+                    "type": "float",
+                    "default": 1
+                }
+            ]
         }
     ]
 }

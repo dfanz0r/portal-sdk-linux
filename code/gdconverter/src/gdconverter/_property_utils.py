@@ -10,7 +10,7 @@ JSON_VECTOR_X = {"x": Decimal(1.0), "y": Decimal(0.0), "z": Decimal(0.0)}
 JSON_VECTOR_Y = {"x": Decimal(0.0), "y": Decimal(1.0), "z": Decimal(0.0)}
 JSON_VECTOR_Z = {"x": Decimal(0.0), "y": Decimal(0.0), "z": Decimal(1.0)}
 JSON_VECTOR_ZERO = {"x": Decimal(0.0), "y": Decimal(0.0), "z": Decimal(0.0)}
-JSON_TRANSFORM_IDENTITY = {"x": JSON_VECTOR_X, "y": JSON_VECTOR_Y, "z": JSON_VECTOR_Z, "p": JSON_VECTOR_ZERO}
+JSON_TRANSFORM_IDENTITY = {"right": JSON_VECTOR_X, "up": JSON_VECTOR_Y, "front": JSON_VECTOR_Z, "position": JSON_VECTOR_ZERO}
 
 TSCN_VECTOR_X = [Decimal(1.0), Decimal(0.0), Decimal(0.0)]
 TSCN_VECTOR_Y = [Decimal(0.0), Decimal(1.0), Decimal(0.0)]

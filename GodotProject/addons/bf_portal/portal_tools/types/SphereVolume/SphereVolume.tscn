@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://0ay0dhw8675z9"]
+
+[ext_resource type="Script" uid="uid://15xeht800suet" path="res://addons/bf_portal/portal_tools/types/SphereVolume/SphereVolume.gd" id="1_sphere"]
+
+[node name="SphereVolume" type="Node3D"]
+script = ExtResource("1_sphere")
+debug_color = Color(0, 0.6, 0.7, 0.42)

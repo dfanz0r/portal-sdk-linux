@@ -12,6 +12,25 @@ def _process_node_spatial(node: dict[str, Any], scene: ttype.Scene) -> bool:
     return True
 
 
+def _process_node_sphere_volume(node: dict[str, Any], scene: ttype.Scene) -> bool:
+    """Export uniform transform scale as a radius and strip editor-only values."""
+    right = node.pop("right", putils.JSON_VECTOR_X)
+    radius = (
+        sum(
+            (Decimal(str(component)) ** 2 for component in right.values()),
+            Decimal(0),
+        ).sqrt()
+        / 2
+    )
+    node["radius"] = radius
+    node.pop("up", None)
+    node.pop("front", None)
+    node.pop("debug_color", None)
+    node.pop("debug_fill", None)
+    node.pop("metadata/_custom_type_script", None)
+    return True
+
+
 def _process_node_polygon_volume(node: dict[str, Any], scene: ttype.Scene) -> bool:
     points = node.pop("points", [-5, -5, -5, 5, 5, 5, 5, -5])
     if len(points) < 6:
@@ -150,4 +169,5 @@ TSCN_TO_JSON_PRE_CLEANUP_CALLBACKS = {
     const.CONST_CATEGORY_WAYPOINTPATH: _process_waypointpath,
     const.CONST_CATEGORY_POLYGON_VOLUME: _process_node_polygon_volume,
     const.CONST_CATEGORY_OBB_VOLUME: _process_node_obb_volume,
+    const.CONST_CATEGORY_SPHERE_VOLUME: _process_node_sphere_volume,
 }

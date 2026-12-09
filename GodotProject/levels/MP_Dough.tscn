@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://wy7ra8r66j5k"]
+
+[ext_resource type="PackedScene" path="res://objects/Gameplay/Common/HQ_PlayerSpawner.tscn" id="1_6jxgj"]
+[ext_resource type="PackedScene" uid="uid://jv31so3xcr7p" path="res://addons/bf_portal/portal_tools/types/PolygonVolume/PolygonVolume.tscn" id="2_78gim"]
+[ext_resource type="PackedScene" path="res://objects/entities/SpawnPoint.tscn" id="3_s4jqm"]
+[ext_resource type="PackedScene" path="res://objects/Gameplay/Common/CombatArea.tscn" id="4_nfiqv"]
+[ext_resource type="PackedScene" path="res://objects/Gameplay/Common/DeployCam.tscn" id="5_ajcmv"]
+[ext_resource type="PackedScene" uid="uid://b75wlya1kk2rs" path="res://addons/bf_portal/portal_tools/types/WaterPlaneStatic/WaterPlaneStatic.tscn" id="6_1jwqa"]
+[ext_resource type="PackedScene" path="res://static/MP_Dough_Assets.tscn" id="7_s4jqm"]
+[ext_resource type="PackedScene" path="res://static/MP_Dough_Terrain.tscn" id="8_nfiqv"]
+
+[node name="MP_Dough" type="Node3D" unique_id=932931116]
+
+[node name="TEAM_1_HQ" parent="." unique_id=502807004 node_paths=PackedStringArray("HQArea", "InfantrySpawns") instance=ExtResource("1_6jxgj")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.30451, 50.892212, -3.7395668)
+AltTeam = 0
+ObjId = 1
+HQArea = NodePath("HQ_Team1")
+InfantrySpawns = [NodePath("SpawnPoint_1_1")]
+
+[node name="HQ_Team1" parent="TEAM_1_HQ" unique_id=779710374 instance=ExtResource("2_78gim")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+points = PackedVector2Array(5, 5, 5, -5, -5, -5, -5, 5)
+
+[node name="SpawnPoint_1_1" parent="TEAM_1_HQ" unique_id=1617558626 instance=ExtResource("3_s4jqm")]
+transform = Transform3D(0.999884, 0, -0.0152535, 0, 1, 0, 0.0152535, 0, 0.999884, 0, 0, -3)
+
+[node name="TEAM_2_HQ" parent="." unique_id=2107407848 node_paths=PackedStringArray("HQArea", "InfantrySpawns") instance=ExtResource("1_6jxgj")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -18.705696, 50.892212, 29.212637)
+Team = 2
+AltTeam = 0
+ObjId = 2
+HQArea = NodePath("HQ_Team2")
+InfantrySpawns = [NodePath("SpawnPoint_2_1")]
+
+[node name="HQ_Team2" parent="TEAM_2_HQ" unique_id=277068331 instance=ExtResource("2_78gim")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 0)
+points = PackedVector2Array(5, 5, 5, -5, -5, -5, -5, 5)
+
+[node name="SpawnPoint_2_1" parent="TEAM_2_HQ" unique_id=1637315260 instance=ExtResource("3_s4jqm")]
+transform = Transform3D(1.0000008, 0, 0, 0, 1, 0, 0, 0, 1.0000008, 0, 0, -3)
+
+[node name="CombatArea" parent="." unique_id=1863635372 node_paths=PackedStringArray("CombatVolume") instance=ExtResource("4_nfiqv")]
+CombatVolume = NodePath("CombatVolume")
+
+[node name="CombatVolume" parent="CombatArea" unique_id=1655730481 instance=ExtResource("2_78gim")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9968567, 100, 26.200861)
+points = PackedVector2Array(-137.5, -150, 137.5, -150, 137.5, 150, -137.5, 150)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1680663741]
+transform = Transform3D(1, 0, 0, 0, 0.087155774, 0.9961948, 0, -0.9961948, 0.087155774, -41.362762, 677.38666, 110.34784)
+
+[node name="DeployCam" parent="Camera3D" unique_id=909515072 instance=ExtResource("5_ajcmv")]
+
+[node name="Static" type="Node3D" parent="." unique_id=1906220689]
+
+[node name="WaterPlaneStatic" parent="Static" unique_id=308259124 instance=ExtResource("6_1jwqa")]
+transform = Transform3D(60, 0, 0, 0, 1, 0, 0, 0, 115, 50.783, 13.019, 9.189)
+metadata/_edit_lock_ = true
+
+[node name="MP_Dough_Assets" parent="Static" unique_id=473773484 instance=ExtResource("7_s4jqm")]
+metadata/_edit_lock_ = true
+
+[node name="MP_Dough_Terrain" parent="Static" unique_id=945364829 instance=ExtResource("8_nfiqv")]
+metadata/_edit_lock_ = true

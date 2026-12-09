@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource path="res://raw/models/RailingElegant_01_Stairs.glb" type="PackedScene" id="1"]
+[ext_resource path="res://scripts/props/RailingElegant_01_Stairs.gd" type="Script" id="2"]
+
+
+[node name="RailingElegant_01_Stairs" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Mesh" parent="." instance=ExtResource("1")]

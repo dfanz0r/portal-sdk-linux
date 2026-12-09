@@ -15,6 +15,7 @@ CONST_CATEGORY_WAYPOINTPATH = "waypointpath"
 CONST_CATEGORY_VOLUME = "volume"
 CONST_CATEGORY_POLYGON_VOLUME = "polygonvolume"
 CONST_CATEGORY_OBB_VOLUME = "obbvolume"
+CONST_CATEGORY_SPHERE_VOLUME = "spherevolume"
 CONST_KEY_MESH = "mesh"
 
 PROP_KEY_ID = "name"
@@ -88,6 +89,9 @@ TYPES_CUSTOM_TYPES = ["CollisionPolygon3D"]
 
 FORMAT = 3
 
+RENDER_LAYER_3D_STATIC_GEOMETRY = 20
+RENDER_LAYER_3D_STATIC_GEOMETRY_MASK = 1 << (RENDER_LAYER_3D_STATIC_GEOMETRY - 1)
+
 EXT_RSRC_TYPE = {
     ".gd": "Script",
     ".fbx": "PackedScene",
@@ -99,6 +103,7 @@ ASSET_CATEGORY_EXT_RSRC = {
     CONST_CATEGORY_VOLUME: ".gd",
     CONST_CATEGORY_POLYGON_VOLUME: ".tscn",
     CONST_CATEGORY_OBB_VOLUME: ".tscn",
+    CONST_CATEGORY_SPHERE_VOLUME: ".tscn",
     CONST_CATEGORY_SPATIAL: ".tscn",
 }
 
@@ -121,6 +126,10 @@ config/name="Battlefield™ Portal Project"
 [gui]
 
 common/drop_mouse_on_gui_input_disabled=true
+
+[layer_names]
+
+3d_render/layer_20="Static Geometry"
 
 [physics]
 

@@ -3,14 +3,30 @@ import json
 import os
 import shutil
 from collections.abc import Callable
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 from gdconverter import _constants as const
 from gdconverter import _json_parser as jparser
 from gdconverter import _json_scene_types as jstype
+from gdconverter import _json_to_tscn as j2t
 from gdconverter import _logging
 from gdconverter._meta import Config
+
+
+class CustomEncoder(json.JSONEncoder):
+    def default(self, obj: Any) -> str | Any:
+        if isinstance(obj, Decimal):
+            as_str = str(obj)
+            as_str_from_float = str(float(obj))
+            if as_str[-2:] == ".0" or "." not in as_str:
+                return int(obj)
+            elif as_str_from_float[-2:] == ".0" or "." not in as_str_from_float:
+                return round(obj)
+            else:
+                return float(as_str)
+        return super().default(obj)
 
 
 def walk_src(src_dir: Path, dst_dir: Path, file_callback: Callable[[Path, Path], None]) -> None:
@@ -64,7 +80,7 @@ def process_resource_file(src_file: Path, dst_file: Path, resources: jstype.Reso
         shutil.copy2(src_file, dst_file)
     elif not dst_file.exists():
         shutil.copy2(src_file, dst_file)
-    resource = jstype.create_resource(src_file)
+    resource = jstype.create_resource(dst_file)
     if not resource:
         return
     if resource.id not in resources:
@@ -76,6 +92,16 @@ def process_asset_types(config: Config, assets: jstype.Assets) -> bool:
     if not config.src_types.exists():
         _logging.log_error(f"Expected path to exist {config.src_types}")
         return False
+    if config.level_info.exists():
+        # Add level static assets as unique types
+        level_info: dict[str, Any] = json.loads(config.level_info.read_text())
+        level_names: list[str] = [key for key in level_info]
+        for name in level_names:
+            terrain_asset = j2t.create_asset_from_level(f"{name}_Terrain", config.dst_static)
+            assets[terrain_asset.id.lower()] = terrain_asset
+
+            assets_asset = j2t.create_asset_from_level(f"{name}_Assets", config.dst_static)
+            assets[assets_asset.id.lower()] = assets_asset
 
     json_types: dict[str, Any] = json.loads(config.src_types.read_text())
     asset_types = json_types.get(const.TYPES_KEY_ID, None)

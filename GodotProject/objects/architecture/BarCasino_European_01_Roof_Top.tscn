@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource path="res://raw/models/BarCasino_European_01_Roof_Top.glb" type="PackedScene" id="1"]
+[ext_resource path="res://scripts/architecture/BarCasino_European_01_Roof_Top.gd" type="Script" id="2"]
+
+
+[node name="BarCasino_European_01_Roof_Top" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Mesh" parent="." instance=ExtResource("1")]

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource path="res://raw/models/Europa_High_Stakes_House_Bar_01.glb" type="PackedScene" id="1"]
+[ext_resource path="res://scripts/architecture/Europa_High_Stakes_House_Bar_01.gd" type="Script" id="2"]
+
+
+[node name="Europa_High_Stakes_House_Bar_01" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Mesh" parent="." instance=ExtResource("1")]

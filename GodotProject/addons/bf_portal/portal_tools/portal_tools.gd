@@ -4,11 +4,13 @@ extends EditorPlugin
 
 const PolygonVolumeGizmo = preload("types/PolygonVolume/PolygonVolumeGizmo.gd")
 const OBBVolumeGizmo = preload("types/OBBVolume/OBBVolumeGizmo.gd")
+const SphereVolumeGizmo = preload("types/SphereVolume/SphereVolumeGizmo.gd")
 const PortalToolsDock = preload("portal_tools_dock.gd")
 var _dock: PortalToolsDock
 
 var _polygon_volume_gizmo = PolygonVolumeGizmo.new()
 var _obb_volume_gizmo = OBBVolumeGizmo.new()
+var _sphere_volume_gizmo = SphereVolumeGizmo.new()
 
 
 func _enter_tree():
@@ -20,6 +22,8 @@ func _enter_tree():
 	add_node_3d_gizmo_plugin(_polygon_volume_gizmo)
 	_obb_volume_gizmo.editor_plugin = self
 	add_node_3d_gizmo_plugin(_obb_volume_gizmo)
+	_sphere_volume_gizmo.editor_plugin = self
+	add_node_3d_gizmo_plugin(_sphere_volume_gizmo)
 
 	# can't connect in gizmo's _init so do it here instead
 	if not main_screen_changed.is_connected(_polygon_volume_gizmo._on_main_screen_changed):
@@ -72,6 +76,7 @@ func _exit_tree():
 		_dock.queue_free()
 	remove_node_3d_gizmo_plugin(_polygon_volume_gizmo)
 	remove_node_3d_gizmo_plugin(_obb_volume_gizmo)
+	remove_node_3d_gizmo_plugin(_sphere_volume_gizmo)
 
 	if main_screen_changed.is_connected(_polygon_volume_gizmo._on_main_screen_changed):
 		main_screen_changed.disconnect(_polygon_volume_gizmo._on_main_screen_changed)

@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3]
 
 [ext_resource path="res://raw/models/RockMound_L_02_NoDeform.glb" type="PackedScene" id="1"]
 [ext_resource path="res://scripts/nature/RockMound_L_02_NoDeform.gd" type="Script" id="2"]

@@ -47,22 +47,29 @@ def parse_asset_data(asset_data: dict[str, Any], custom_types: set[str], error_c
     return new_asset
 
 
-def parse_level(level_filepath: str) -> jstype.Level:
+def parse_level(level_contents: str) -> jstype.Level:
     def parse_obj(inst: dict[str, Any]) -> Any:
         if const.INST_KEY_ASSET_TYPE not in inst:
             return inst
 
         new_inst = jstype.Instance()
-        new_inst.inst_type = inst[const.INST_KEY_ASSET_TYPE]
+
+        new_inst.inst_type = inst.get(const.INST_KEY_ASSET_TYPE.capitalize(), "")
+        new_inst.inst_type = inst.get(const.INST_KEY_ASSET_TYPE, "")  # correct form takes precedent
+
+        new_inst.id = inst.get(const.INST_KEY_ID.capitalize(), "")
         new_inst.id = inst.get(const.INST_KEY_ID, "")
+
+        new_inst.name = inst.get(const.INST_KEY_NAME.capitalize(), "")
         new_inst.name = inst.get(const.INST_KEY_NAME, "")
+
         new_inst.props.update(inst)
         for k in const.INST_KEY_IGNORE:
             if k in new_inst.props:
                 del new_inst.props[k]
         return new_inst
 
-    level_data = json.loads(level_filepath, object_hook=parse_obj)
+    level_data = json.loads(level_contents, object_hook=parse_obj)
     return jstype.Level(level_data)
 
 

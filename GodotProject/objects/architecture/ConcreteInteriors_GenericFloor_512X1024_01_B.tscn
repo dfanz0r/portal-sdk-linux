@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource path="res://raw/models/ConcreteInteriors_GenericFloor_512X1024_01_B.glb" type="PackedScene" id="1"]
+[ext_resource path="res://scripts/architecture/ConcreteInteriors_GenericFloor_512X1024_01_B.gd" type="Script" id="2"]
+
+
+[node name="ConcreteInteriors_GenericFloor_512X1024_01_B" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Mesh" parent="." instance=ExtResource("1")]

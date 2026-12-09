@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource path="res://raw/models/PillarMaintenance_Dough.glb" type="PackedScene" id="1"]
+[ext_resource path="res://scripts/uncategorized/PillarMaintenance_Dough.gd" type="Script" id="2"]
+
+
+[node name="PillarMaintenance_Dough" type="Node3D"]
+script = ExtResource("2")
+
+[node name="Mesh" parent="." instance=ExtResource("1")]

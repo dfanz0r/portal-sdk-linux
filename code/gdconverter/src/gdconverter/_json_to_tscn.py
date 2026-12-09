@@ -1,6 +1,8 @@
+import json
 import os
-from collections.abc import Iterable, Sized
+from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 from gdconverter import _constants as const
 from gdconverter import _json_scene_types as jstype
@@ -8,23 +10,25 @@ from gdconverter import _json_to_tscn_callbacks as j2tcallback
 from gdconverter import _json_types as jtype
 from gdconverter import _logging, _utils
 from gdconverter import _property_utils as putils
+from gdconverter._json_parser import parse_level
 from gdconverter._meta import Config
 
 
 def create_level_tscns(levels: dict[str, jstype.Level], assets: jstype.Assets, rsrcs: jstype.Resources, asset_resources: jstype.Resources, dst_dir: str, overwrite_levels: bool) -> None:
     """Create the given level tscn files
 
-    Further reading: https://docs.godotengine.org/en/stable/contributing/development/file_formats/tscn.html"""
+    Further reading: https://docs.godotengine.org/en/stable/engine_details/file_formats/tscn.html#doc-tscn-file-format"""
 
     for level in levels.values():
         if not overwrite_levels and os.path.exists(level.dst):
             print("Skipping existing level: ", level.dst)
             continue
+        os.makedirs(Path(level.dst).parent, exist_ok=True)
         with open(level.dst, "w", encoding="utf-8") as tscn_file:
             level_name = _utils.get_filename_without_ext(level.dst)
             nodes, ext_rsrc = _create_level_nodes(level_name, level, assets, asset_resources)
             ext_rsrcs = _create_level_ext_rsrcs(ext_rsrc, dst_dir)
-            tscn_file.write(_create_tscn_scene(ext_rsrc))
+            tscn_file.write(_create_tscn_file_descriptor())
             for rsrc in ext_rsrcs:
                 tscn_file.write(rsrc + "\n")
             for lines in nodes:
@@ -62,15 +66,15 @@ def create_godot_files_from_assets(
             mesh_id = mesh.get_val().lower()
             if mesh_id not in raw_resources:
                 missing_meshes.add(mesh_id)
+                if allow_missing_meshes:
+                    dummy_resource = jstype.Resource()
+                    dummy_path = Path(f"{dst_dir}/dummy.glb")
+                    dummy_resource.set_path(dummy_path)
+                    asset_rsrcs[".glb"] = dummy_resource
             else:
                 mesh_resource = raw_resources[mesh_id]
                 asset_rsrcs[".glb"] = mesh_resource[".glb"]
 
-            if allow_missing_meshes:
-                dummy_resource = jstype.Resource()
-                dummy_path = Path(f"{dst_dir}/dummy.glb")
-                dummy_resource.set_path(dummy_path)
-                asset_rsrcs[".glb"] = dummy_resource
         elif category == const.CONST_CATEGORY_WAYPOINTPATH:
             continue  # don't create gd or tscn
         elif category == const.CONST_CATEGORY_POLYGON_VOLUME:
@@ -83,6 +87,12 @@ def create_godot_files_from_assets(
             asset.ext = ".tscn"
             asset_rsrcs[".gd"] = jstype.create_resource(Path(f"{dst_dir}/{addon_path}/OBBVolume/OBBVolume.gd"))
             asset_rsrcs[".tscn"] = jstype.create_resource(Path(f"{dst_dir}/{addon_path}/OBBVolume/OBBVolume.tscn"))
+            asset_resources[asset_id] = asset_rsrcs
+            continue
+        elif category == const.CONST_CATEGORY_SPHERE_VOLUME:
+            asset.ext = ".tscn"
+            asset_rsrcs[".gd"] = jstype.create_resource(Path(f"{dst_dir}/{addon_path}/SphereVolume/SphereVolume.gd"))
+            asset_rsrcs[".tscn"] = jstype.create_resource(Path(f"{dst_dir}/{addon_path}/SphereVolume/SphereVolume.tscn"))
             asset_resources[asset_id] = asset_rsrcs
             continue
 
@@ -99,7 +109,7 @@ def create_godot_files_from_assets(
         if skip_writing_files:
             asset_rsrcs[".tscn"] = jstype.create_resource(Path(dst_tscn))
         else:
-            if _create_asset_tscn(assets, asset, asset_rsrcs, dst_dir, dst_tscn):
+            if _create_asset_tscn(asset, asset_rsrcs, dst_dir, dst_tscn):
                 asset_rsrcs[".tscn"] = jstype.create_resource(Path(dst_tscn))
 
         asset_resources[asset_id] = asset_rsrcs
@@ -117,40 +127,41 @@ def create_godot_files_from_assets(
     return True
 
 
-def add_levels_to_assets(assets: jstype.Assets, levels: jstype.Levels, dst_dir: str) -> jstype.Assets:
-    def create_asset_from_level(name: str) -> jstype.Asset:
-        asset = jstype.Asset()
+def create_asset_from_level(name: str, dst: Path) -> jstype.Asset:
+    asset = jstype.Asset()
 
-        asset.id = name
-        asset.dst = os.path.join(dst_dir, "static")
+    asset.id = name
+    asset.dst = str(dst)
+    asset.is_single_root = True
 
-        spatial_prop = jtype.PropertyString().set_val(const.CONST_CATEGORY_SPATIAL)
-        asset.consts[const.CONST_KEY_CATEGORY] = spatial_prop
+    spatial_prop = jtype.PropertyString().set_val(const.CONST_CATEGORY_SPATIAL)
+    asset.consts[const.CONST_KEY_CATEGORY] = spatial_prop
 
-        mesh_prop = jtype.PropertyString().set_val(asset.id)
-        asset.consts[const.CONST_KEY_MESH] = mesh_prop
+    mesh_prop = jtype.PropertyString().set_val(asset.id)
+    asset.consts[const.CONST_KEY_MESH] = mesh_prop
 
-        return asset
+    return asset
 
-    for level in levels.values():
-        filename = os.path.basename(level.dst)
-        filename, ext = os.path.splitext(filename)
 
-        terrain_asset = create_asset_from_level(f"{filename}_Terrain")
-        assets[terrain_asset.id.lower()] = terrain_asset
+def get_empty_levels(config: Config) -> dict[str, jstype.Level]:
+    if not config.level_info.exists():
+        return {}
 
-        assets_asset = create_asset_from_level(f"{filename}_Assets")
-        assets[assets_asset.id.lower()] = assets_asset
+    level_info: dict[str, Any] = json.loads(config.level_info.read_text())
+    level_names: list[str] = [key for key in level_info]
+    levels: dict[str, jstype.Level] = {}
 
-        # Also register static mesh types referenced directly in the level instances,
-        # in case the spatial filename does not match the map name.
-        for layer in level.layers:
-            for inst in layer.insts:
-                inst_type = inst.inst_type
-                if inst_type.lower() not in assets and (inst_type.endswith("_Terrain") or inst_type.endswith("_Assets")):
-                    extra_asset = create_asset_from_level(inst_type)
-                    assets[inst_type.lower()] = extra_asset
-    return assets
+    for name in level_names:
+        name_assets = f"{name}_Assets"
+        name_terrain = f"{name}_Terrain"
+        skeleton_level = {"Static": [{"name": name_assets, "type": name_assets, **putils.JSON_TRANSFORM_IDENTITY}, {"name": name_terrain, "type": name_terrain, **putils.JSON_TRANSFORM_IDENTITY}]}
+
+        level_contents = json.dumps(skeleton_level, cls=_utils.CustomEncoder)
+        new_level: jstype.Level = parse_level(level_contents)
+        new_level.dst = str(config.dst_levels / f"{name}.tscn")
+        levels[name] = new_level
+
+    return levels
 
 
 def _get_tscn_type(asset: jstype.Asset) -> str:
@@ -190,13 +201,16 @@ def _create_tscn_node(ext: str, node_id: int) -> str:
     return ""
 
 
-def _create_tscn_scene(ext_resources: Sized) -> str:
-    load_steps = len(ext_resources) + 1
-    return f"[{const.TYPE_SCENE} load_steps={load_steps} format={const.FORMAT}]\n\n"
+def _create_tscn_file_descriptor() -> str:
+    return f"[{const.TYPE_SCENE} format={const.FORMAT}]\n\n"
 
 
 def _create_root_node(node_name: str = const.PROP_TYPE_NODE3D, node_type: str = const.PROP_TYPE_NODE3D) -> str:
     return f'[{const.TYPE_NODE} name="{node_name}" type="{node_type}"]'
+
+
+def _create_instanced_root_node(node_name: str, node_id: int) -> str:
+    return f'[{const.TYPE_NODE} name="{node_name}" instance={const.CMPX_EXTRSRC}("{node_id}")]'
 
 
 def _create_gd_property_setter(prop_name: str, prop_rule: const.PropCheckRule) -> str:
@@ -268,7 +282,11 @@ def _create_gd_file(asset: jstype.Asset, dst: Path, custom_icon: str = "") -> Pa
     return dst
 
 
-def _create_asset_tscn(assets: jstype.Assets, asset: jstype.Asset, rsrcs: jstype.ResourceExtAndBlob, root: str, dst: Path) -> Path | None:
+def _create_asset_tscn(asset: jstype.Asset, rsrcs: jstype.ResourceExtAndBlob, root: str, dst: Path) -> Path | None:
+    if asset.is_single_root and set(rsrcs) != {".glb"}:
+        _logging.log_error(f"Static asset {asset.id} must have exactly one GLB resource")
+        return None
+
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     with open(dst, "w", encoding="utf-8") as tscn_file:
         ext_resources: list[str] = []
@@ -276,17 +294,27 @@ def _create_asset_tscn(assets: jstype.Assets, asset: jstype.Asset, rsrcs: jstype
         nodes: list[list[str]] = []
         root_name = dst.stem
         tscn_type = _get_tscn_type(asset)
-        nodes.append([_create_root_node(root_name, tscn_type)])
+        if not asset.is_single_root:
+            nodes.append([_create_root_node(root_name, tscn_type)])
         for ext, rsrc in rsrcs.items():
             rsrc_id = len(ext_resources) + 1
             ext_rsrc = _create_tscn_ext_resource(rsrc_id, rsrc, root)
-            node_str = _create_tscn_node(ext, rsrc_id)
             ext_resources.append(ext_rsrc)
-            if ext == ".gd":
-                nodes[0].append(node_str)
+
+            if asset.is_single_root:
+                nodes.append(
+                    [
+                        _create_instanced_root_node(root_name, rsrc_id),
+                        f"layers = {const.RENDER_LAYER_3D_STATIC_GEOMETRY_MASK}",
+                    ]
+                )
             else:
-                nodes.append([node_str])
-        tscn_file.write(_create_tscn_scene(ext_resources))
+                node_str = _create_tscn_node(ext, rsrc_id)
+                if ext == ".gd":
+                    nodes[0].append(node_str)
+                else:
+                    nodes.append([node_str])
+        tscn_file.write(_create_tscn_file_descriptor())
         for ext_rsrc in ext_resources:
             tscn_file.write(ext_rsrc + "\n")
         tscn_file.write("\n")
@@ -370,6 +398,10 @@ def _create_instance_nodes(instances: list[jstype.Instance], assets: jstype.Asse
         # Pre-processing instances properties
         if asset_category and asset_category in j2tcallback.JSON_TO_TSCN_PRE_PROP_CALLBACKS:
             j2tcallback.JSON_TO_TSCN_PRE_PROP_CALLBACKS[asset_category](inst)
+
+        asset = assets.get(inst_type)
+        if asset and asset.is_single_root:
+            inst.tscn_type = ""
 
         # Add property for ext_resource and to be used in ext_rsrc info in heading [node ... instance=ExtResource("...")]
         # If the reference type is script, the reference is not in heading but rather as separate property

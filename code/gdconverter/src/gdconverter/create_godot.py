@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 from gdconverter import _constants as const
-from gdconverter import _json_parser as jparser
 from gdconverter import _json_scene_types as jstype
 from gdconverter import _json_to_tscn as j2t
 from gdconverter import _logging, _meta, _utils
@@ -27,7 +26,6 @@ def create_godot(fb_export_data_dir: str, output_dir: str, overwrite_levels: boo
     raw_resources: jstype.Resources = {}
     asset_resources: jstype.Resources = {}
     assets: jstype.Assets = {}
-    levels: jstype.Levels = {}
 
     def resource_file_callback(src_file: Path, dst_file: Path) -> None:
         _utils.process_resource_file(src_file, dst_file, raw_resources)
@@ -36,13 +34,7 @@ def create_godot(fb_export_data_dir: str, output_dir: str, overwrite_levels: boo
         _logging.log_error("Error encountered while processing asset types")
         return False
 
-    def level_file_callback(src_file: Path, dst_file: Path) -> None:
-        _utils.process_level_file(src_file, dst_file, levels)
-
     _utils.walk_src(config.src_resources, config.dst_resources, file_callback=resource_file_callback)
-    _utils.walk_src(config.src_levels, config.dst_levels, file_callback=level_file_callback)
-
-    j2t.add_levels_to_assets(assets, levels, output_dir)
 
     if config.dst_assets.exists():
         try:
@@ -61,8 +53,8 @@ def create_godot(fb_export_data_dir: str, output_dir: str, overwrite_levels: boo
     if not j2t.create_godot_files_from_assets(assets, raw_resources, asset_resources, output_dir, config, allow_missing_meshes=allow_missing_meshes):
         _logging.log_error("Error encountered while creating godot files from assets")
         return False
-    jparser.resolve_property_types_levels(levels, assets)
 
+    levels: jstype.Levels = j2t.get_empty_levels(config)
     j2t.create_level_tscns(levels, assets, raw_resources, asset_resources, output_dir, overwrite_levels)
 
     return True

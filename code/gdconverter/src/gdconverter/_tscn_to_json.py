@@ -1,6 +1,4 @@
-import json
 from collections import deque
-from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -13,20 +11,6 @@ from gdconverter import _property_utils as putils
 from gdconverter import _tscn_parser as tparser
 from gdconverter import _tscn_to_json_callbacks as t2jcallback
 from gdconverter import _tscn_types as ttype
-
-
-class CustomEncoder(json.JSONEncoder):
-    def default(self, obj: Any) -> str | Any:
-        if isinstance(obj, Decimal):
-            as_str = str(obj)
-            as_str_from_float = str(float(obj))
-            if as_str[-2:] == ".0" or "." not in as_str:
-                return int(obj)
-            elif as_str_from_float[-2:] == ".0" or "." not in as_str_from_float:
-                return round(obj)
-            else:
-                return float(as_str)
-        return super().default(obj)
 
 
 def process_scene_file(src_file: Path, assets: jstype.Assets) -> tuple[bool, dict[str, Any] | None]:

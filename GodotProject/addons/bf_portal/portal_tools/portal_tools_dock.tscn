@@ -68,7 +68,7 @@ size_flags_horizontal = 0
 size_flags_vertical = 0
 tooltip_text = "Export currently opened level to spatial json"
 disabled = true
-text = "Export Current Level"
+text = "Export Level"
 
 [node name="ExportLevel_Label" type="Label" parent="MarginContainer/VBoxContainer/HFlowContainer" unique_id=1611369830]
 unique_name_in_owner = true
@@ -79,6 +79,12 @@ size_flags_vertical = 1
 text = "Open a level to export it"
 vertical_alignment = 1
 text_overrun_behavior = 3
+
+[node name="Minify_CheckBox" type="CheckBox" parent="MarginContainer/VBoxContainer" unique_id=385151841]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "Minify exported spatial json by reducing data"
+text = "Minify Export"
 
 [node name="OpenExports_Button" type="Button" parent="MarginContainer/VBoxContainer" unique_id=292614107]
 unique_name_in_owner = true

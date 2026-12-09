@@ -6,9 +6,9 @@ from gdconverter import _json_types as jtype
 class Resource:
     def __init__(self) -> None:
         self.path = Path("")
-        self.dst = ""
-        self.ext = ""
-        self.id = ""
+        self.dst: str = ""
+        self.ext: str = ""
+        self.id: str = ""
 
     def set_path(self, path: Path) -> None:
         self.path = path
@@ -30,14 +30,15 @@ class Asset(Resource):
         self.consts: dict[str, jtype.Property] = {}
         self.props: dict[str, jtype.Property] = {}
         self.restrictions: list[str] = []
+        self.is_single_root = False
 
 
 class Instance:
     def __init__(self) -> None:
-        self.id = ""
-        self.name = ""
-        self.inst_type = ""
-        self.tscn_type = ""
+        self.id: str = ""
+        self.name: str = ""
+        self.inst_type: str = ""
+        self.tscn_type: str = ""
         self.props: dict[str, jtype.Property] = {}
 
     def get_ref_props(self) -> dict[str, jtype.Property]:

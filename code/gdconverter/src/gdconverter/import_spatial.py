@@ -30,8 +30,6 @@ def import_spatial(fb_export_data_dir: Path, output_dir: Path, spatial: Path) ->
 
     _utils.process_level_file(spatial, output_dir / spatial.name, levels)
 
-    j2t.add_levels_to_assets(assets, levels, str(output_dir))
-
     if not j2t.create_godot_files_from_assets(assets, raw_resources, asset_resources, str(output_dir), config, allow_missing_meshes=True, skip_writing_files=True):
         _logging.log_error("Error encountered while creating godot files from assets")
         return False

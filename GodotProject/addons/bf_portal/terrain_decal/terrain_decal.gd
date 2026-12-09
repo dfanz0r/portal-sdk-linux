@@ -53,6 +53,9 @@ const ERROR_DOWNLOAD_FAILED := LOG_PREFIX + "Download failed (%s) for %s.jpg"
 const TOAST_DOWNLOADING := LOG_PREFIX + "Downloading %s.jpg"
 const TOAST_DOWNLOADED := LOG_PREFIX + "Downloaded %s.jpg"
 
+const RENDER_LAYER_3D_STATIC_GEOMETRY := 20
+const RENDER_LAYER_3D_STATIC_GEOMETRY_MASK := 1 << (RENDER_LAYER_3D_STATIC_GEOMETRY - 1)
+
 # Mutually exclusive states the toolbar button can be in. Each state defines whether the
 # button is visible, what it reads, and whether its action is locked (disabled) or unlocked.
 enum ButtonState {
@@ -218,6 +221,7 @@ func _on_apply_pressed() -> void:
 	decal.size = bounds[BOUNDS_SIZE_KEY]
 	decal.position = bounds[BOUNDS_POSITION_KEY]
 	decal.upper_fade = 0.0 
+	decal.cull_mask = RENDER_LAYER_3D_STATIC_GEOMETRY_MASK
 
 	var undo_redo := get_undo_redo()
 	undo_redo.create_action(UNDO_REDO_ACTION_TEXT)

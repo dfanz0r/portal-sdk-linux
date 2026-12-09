@@ -10,8 +10,8 @@ from gdconverter import _meta, _utils
 
 ROOT = Path(os.path.dirname(os.path.abspath(__file__)))
 TEST_FB_DATA = ROOT / "TestFbExportData"
-TEST_FB_LEVELS = TEST_FB_DATA / "levels"
-TEST_GD_LEVELS = ROOT / "TestGodotProject" / "levels"
+TEST_FB_LEVELS = TEST_FB_DATA / _meta.SRC_DIR_LEVELS
+TEST_GD_LEVELS = ROOT / "TestGodotProject" / _meta.DST_DIR_LEVELS
 TEST_GD_LEVELS_OUT = ROOT / "TestGodotProject_Out"
 
 

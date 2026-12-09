@@ -17,6 +17,7 @@ var _levels: Array[String] = []
 @onready var download_models: Button = %DownloadModels_Button
 @onready var experience_exporter_export: Button = %CreateCustomMode_Button
 @onready var export_level_label: Label = %ExportLevel_Label
+@onready var minify_checkbox: CheckBox = %Minify_CheckBox
 @onready var experience_exporter_export_label: Label = %CreateCustomMode_Label
 
 var _window_experience_exporter_export = preload("res://addons/bf_portal/experience_exporter/experience_exporter_export.tscn")
@@ -183,9 +184,10 @@ func _export_levels() -> void:
 	var level_name = scene_path.get_file().get_basename()
 	EditorInterface.save_scene()
 	var fb_export_dir = _config["fbExportData"]
+	var minify = "--minify" if minify_checkbox.button_pressed else ""
 
 	var dialog_text = ""
-	var exit_code = OS.execute(python_venv, [export_tscn, scene_path, fb_export_dir, _output_dir], output, true)
+	var exit_code = OS.execute(python_venv, [export_tscn, scene_path, fb_export_dir, _output_dir, minify], output, true)
 	if exit_code != 0:
 		dialog.title = "Error"
 		dialog_text = "Failed to export %s\n" % level_name
